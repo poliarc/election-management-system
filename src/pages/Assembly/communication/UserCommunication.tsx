@@ -14,6 +14,11 @@ import IvrSettingsPanel, {
   validateIvrForm,
   type IvrFormState,
 } from "./IvrSettingsPanel";
+import SmsSettingsPanel, {
+  buildSmsOptionsPayload,
+  DEFAULT_SMS_FORM_STATE,
+  type SmsFormState,
+} from "./SmsSettingsPanel";
 
 type MessageType = "SMS" | "WHATSAPP" | "IVR";
 type CommunicationStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "FAILED";
@@ -54,6 +59,9 @@ export default function UserCommunication() {
   const [message, setMessage] = useState("");
   const [ivrOptions, setIvrOptions] = useState<IvrFormState>(
     DEFAULT_IVR_FORM_STATE
+  );
+  const [smsOptions, setSmsOptions] = useState<SmsFormState>(
+    DEFAULT_SMS_FORM_STATE
   );
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -356,6 +364,9 @@ export default function UserCommunication() {
         ...(messageType === "IVR"
           ? { ivr_options: buildIvrOptionsPayload(ivrOptions) }
           : {}),
+        ...(messageType === "SMS"
+          ? { sms_options: buildSmsOptionsPayload(smsOptions) }
+          : {}),
       };
 
       const response = await fetch(
@@ -385,6 +396,7 @@ export default function UserCommunication() {
       // Reset form
       setMessage("");
       setIvrOptions(DEFAULT_IVR_FORM_STATE);
+      setSmsOptions(DEFAULT_SMS_FORM_STATE);
       setSelectedUsers(new Set());
       setMessageType(null);
       alert(result.message || t("userCommunication.messageSentSuccessfully"));
@@ -612,6 +624,12 @@ export default function UserCommunication() {
                 />
               ) : (
                 <>
+                  {messageType === "SMS" && (
+                    <SmsSettingsPanel
+                      value={smsOptions}
+                      onChange={setSmsOptions}
+                    />
+                  )}
                   <label
                     htmlFor="message"
                     className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
