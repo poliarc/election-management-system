@@ -10,6 +10,11 @@ import IvrSettingsPanel, {
   validateIvrForm,
   type IvrFormState,
 } from "./IvrSettingsPanel";
+import SmsSettingsPanel, {
+  buildSmsOptionsPayload,
+  DEFAULT_SMS_FORM_STATE,
+  type SmsFormState,
+} from "./SmsSettingsPanel";
 
 type MessageType = "SMS" | "WhatsApp" | "IVR";
 type ContactField =
@@ -51,6 +56,9 @@ export default function VoterCommunication() {
   const [message, setMessage] = useState("");
   const [ivrOptions, setIvrOptions] = useState<IvrFormState>(
     DEFAULT_IVR_FORM_STATE
+  );
+  const [smsOptions, setSmsOptions] = useState<SmsFormState>(
+    DEFAULT_SMS_FORM_STATE
   );
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -361,6 +369,9 @@ export default function VoterCommunication() {
         ...(messageType === "IVR"
           ? { ivr_options: buildIvrOptionsPayload(ivrOptions) }
           : {}),
+        ...(messageType === "SMS"
+          ? { sms_options: buildSmsOptionsPayload(smsOptions) }
+          : {}),
       };
 
       const response = await fetch(
@@ -387,6 +398,7 @@ export default function VoterCommunication() {
 
       setMessage("");
       setIvrOptions(DEFAULT_IVR_FORM_STATE);
+      setSmsOptions(DEFAULT_SMS_FORM_STATE);
       setSelectedContacts(new Map());
       setMessageType(null);
       alert(result.message || "Message sent successfully!");
@@ -480,6 +492,9 @@ export default function VoterCommunication() {
             </>
           ) : (
             <>
+              {messageType === "SMS" && (
+                <SmsSettingsPanel value={smsOptions} onChange={setSmsOptions} />
+              )}
               <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                 Message Content
               </label>
