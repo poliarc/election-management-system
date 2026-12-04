@@ -143,6 +143,7 @@ const adminItems: NavItem[] = [
   { to: "module-master", label: "Module Master", icon: Icons.settings },
   { to: "module-access", label: "Module Access", icon: Icons.settings },
   { to: "pdf-to-excel", label: "PDF to Excel", icon: Icons.pdfToExcel },
+  { to: "sms-templates", label: "SMS Templates", icon: Icons.pdfToExcel },
   // { to: "party-wise-level", label: "Party Wise Level", icon: Icons.partyType },
   { to: "role", label: "Role", icon: Icons.partyType },
 ];
