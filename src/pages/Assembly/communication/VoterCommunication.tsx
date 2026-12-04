@@ -60,6 +60,7 @@ export default function VoterCommunication() {
   const [smsOptions, setSmsOptions] = useState<SmsFormState>(
     DEFAULT_SMS_FORM_STATE
   );
+  const [smsTemplateSelected, setSmsTemplateSelected] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
@@ -399,6 +400,7 @@ export default function VoterCommunication() {
       setMessage("");
       setIvrOptions(DEFAULT_IVR_FORM_STATE);
       setSmsOptions(DEFAULT_SMS_FORM_STATE);
+      setSmsTemplateSelected(false);
       setSelectedContacts(new Map());
       setMessageType(null);
       alert(result.message || "Message sent successfully!");
@@ -493,25 +495,38 @@ export default function VoterCommunication() {
           ) : (
             <>
               {messageType === "SMS" && (
-                <SmsSettingsPanel value={smsOptions} onChange={setSmsOptions} />
+                <SmsSettingsPanel
+                  value={smsOptions}
+                  onChange={setSmsOptions}
+                  onMessageChange={setMessage}
+                  onTemplateSelectedChange={setSmsTemplateSelected}
+                />
               )}
-              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
-                Message Content
-              </label>
-              <textarea
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
-                placeholder={
-                  messageType
-                    ? `Type your ${messageType} message here...`
-                    : "Pick SMS, WhatsApp or IVR Call to start typing"
-                }
-                maxLength={1000}
-              />
+              {(messageType !== "SMS" || smsTemplateSelected) && (
+                <>
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    Message Content
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
+                    placeholder={
+                      messageType
+                        ? `Type your ${messageType} message here...`
+                        : "Pick SMS, WhatsApp or IVR Call to start typing"
+                    }
+                    maxLength={1000}
+                  />
+                </>
+              )}
               <div className="mt-2 flex items-center justify-between text-sm text-[var(--text-secondary)]">
-                <span>{message.length}/1000 characters</span>
+                <span>
+                  {messageType !== "SMS" || smsTemplateSelected
+                    ? `${message.length}/1000 characters`
+                    : ""}
+                </span>
                 <span>
                   {totalSelectedContacts} contact
                   {totalSelectedContacts !== 1 ? "s" : ""} selected

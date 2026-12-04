@@ -63,6 +63,7 @@ export default function UserCommunication() {
   const [smsOptions, setSmsOptions] = useState<SmsFormState>(
     DEFAULT_SMS_FORM_STATE
   );
+  const [smsTemplateSelected, setSmsTemplateSelected] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -397,6 +398,7 @@ export default function UserCommunication() {
       setMessage("");
       setIvrOptions(DEFAULT_IVR_FORM_STATE);
       setSmsOptions(DEFAULT_SMS_FORM_STATE);
+      setSmsTemplateSelected(false);
       setSelectedUsers(new Set());
       setMessageType(null);
       alert(result.message || t("userCommunication.messageSentSuccessfully"));
@@ -628,30 +630,36 @@ export default function UserCommunication() {
                     <SmsSettingsPanel
                       value={smsOptions}
                       onChange={setSmsOptions}
+                      onMessageChange={setMessage}
+                      onTemplateSelectedChange={setSmsTemplateSelected}
                     />
                   )}
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
-                  >
-                    {t("userCommunication.lblMessageContent")}
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
-                    placeholder={t("userCommunication.phTypeYourMessage", {
-                      messageType,
-                    })}
-                    maxLength={1600}
-                  />
-                  <div className="mt-2 text-sm text-[var(--text-secondary)]">
-                    {t("userCommunication.characterCount", {
-                      count: message.length,
-                    })}
-                  </div>
+                  {(messageType !== "SMS" || smsTemplateSelected) && (
+                    <>
+                      <label
+                        htmlFor="message"
+                        className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                      >
+                        {t("userCommunication.lblMessageContent")}
+                      </label>
+                      <textarea
+                        id="message"
+                        rows={4}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
+                        placeholder={t("userCommunication.phTypeYourMessage", {
+                          messageType,
+                        })}
+                        maxLength={1600}
+                      />
+                      <div className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {t("userCommunication.characterCount", {
+                          count: message.length,
+                        })}
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </div>
