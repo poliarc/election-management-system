@@ -61,6 +61,37 @@ export default function VoterCommunication() {
     DEFAULT_SMS_FORM_STATE
   );
   const [smsTemplateSelected, setSmsTemplateSelected] = useState(false);
+  const [channelConfig, setChannelConfig] = useState<{
+    SMS: { enabled: boolean; vendor_code: string };
+    WHATSAPP: { enabled: boolean; vendor_code: string };
+    IVR: { enabled: boolean; vendor_code: string };
+  }>({
+    SMS: { enabled: true, vendor_code: "BULKSMSPLANS" },
+    WHATSAPP: { enabled: true, vendor_code: "TWILIO" },
+    IVR: { enabled: true, vendor_code: "BULKSMSPLANS" },
+  });
+
+  useEffect(() => {
+    const fetchMyConfig = async () => {
+      try {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL}/api/communication-config/my`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("auth_access_token")}`,
+            },
+          }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success && json.data?.channels) {
+          setChannelConfig(json.data.channels);
+        }
+      } catch {
+        // keep defaults
+      }
+    };
+    fetchMyConfig();
+  }, []);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
@@ -443,6 +474,7 @@ export default function VoterCommunication() {
           </p>
         </div>
         <div className="flex gap-2">
+          {channelConfig.SMS.enabled && (
           <button
             onClick={() => setMessageType("SMS")}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${messageType === "SMS"
@@ -452,6 +484,8 @@ export default function VoterCommunication() {
           >
             SMS
           </button>
+          )}
+          {channelConfig.WHATSAPP.enabled && (
           <button
             onClick={() => setMessageType("WhatsApp")}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${messageType === "WhatsApp"
@@ -461,6 +495,8 @@ export default function VoterCommunication() {
           >
             WhatsApp
           </button>
+          )}
+          {channelConfig.IVR.enabled && (
           <button
             onClick={() => setMessageType("IVR")}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${messageType === "IVR"
@@ -473,6 +509,7 @@ export default function VoterCommunication() {
               <span>IVR Call</span>
             </div>
           </button>
+          )}
         </div>
       </div>
 
@@ -486,7 +523,11 @@ export default function VoterCommunication() {
         <div className="p-6 border-b border-[var(--border-color)]">
           {messageType === "IVR" ? (
             <>
-              <IvrSettingsPanel value={ivrOptions} onChange={setIvrOptions} />
+              <IvrSettingsPanel
+                value={ivrOptions}
+                onChange={setIvrOptions}
+                vendorCode={channelConfig.IVR.vendor_code}
+              />
               <div className="text-sm text-[var(--text-secondary)] text-right">
                 {totalSelectedContacts} contact
                 {totalSelectedContacts !== 1 ? "s" : ""} selected

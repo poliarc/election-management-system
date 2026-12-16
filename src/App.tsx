@@ -86,6 +86,7 @@ import { UserPage } from "./pages/Admin/users/UserPage";
 import { ModuleMasterPage, ModuleAccessPage } from "./pages/Admin/module";
 import PdfToExcel from "./pages/Admin/PdfToExcel";
 import SmsTemplateApprovals from "./pages/Admin/smsTemplates/SmsTemplateApprovals";
+import VendorConfigPage from "./pages/Admin/vendorConfig/VendorConfigPage";
 import AdminOverview from "./pages/Admin/Overview";
 import { ElectionSetup } from "./pages/Admin/ElectionSetup";
 import StateLayout from "./layouts/StateLayout";
@@ -286,6 +287,7 @@ export default function App() {
             <Route path="module-access" element={<ModuleAccessPage />} />
             <Route path="pdf-to-excel" element={<PdfToExcel />} />
             <Route path="sms-templates" element={<SmsTemplateApprovals />} />
+            <Route path="vendor-config" element={<VendorConfigPage />} />
             <Route path="update-password" element={<UpdatePasswordPage />} />
           </Route>
           <Route path="state" element={<StateLayout />}>

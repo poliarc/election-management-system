@@ -143,12 +143,15 @@ function formatAudioDuration(seconds: number): string {
 interface IvrSettingsPanelProps {
   value: IvrFormState;
   onChange: (next: IvrFormState) => void;
+  vendorCode?: string;
 }
 
 export default function IvrSettingsPanel({
   value,
   onChange,
+  vendorCode = "BULKSMSPLANS",
 }: IvrSettingsPanelProps) {
+  const isBulkSmsVendor = vendorCode === "BULKSMSPLANS";
   const [mediaList, setMediaList] = useState<VoiceMediaItem[]>([]);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState<string>("");
   const [mediaLoading, setMediaLoading] = useState(false);
@@ -202,8 +205,10 @@ export default function IvrSettingsPanel({
   };
 
   useEffect(() => {
-    fetchVoiceMedia();
-  }, []);
+    if (isBulkSmsVendor) {
+      fetchVoiceMedia();
+    }
+  }, [isBulkSmsVendor]);
 
   const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
@@ -313,23 +318,25 @@ export default function IvrSettingsPanel({
         <h4 className="text-sm font-semibold text-[var(--text-color)]">
           IVR Voice Call Settings
         </h4>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchVoiceMedia}
-            disabled={mediaLoading}
-            className="px-2.5 py-1 text-xs font-medium rounded-md border border-purple-300 bg-[var(--bg-card)] text-purple-700 hover:bg-purple-50 disabled:opacity-50"
-          >
-            {mediaLoading ? "Refreshing..." : "Refresh Media"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowUpload((prev) => !prev)}
-            className="px-2.5 py-1 text-xs font-medium rounded-md bg-purple-600 text-white hover:bg-purple-700"
-          >
-            {showUpload ? "Close Upload" : "+ Upload Voice Note"}
-          </button>
-        </div>
+        {isBulkSmsVendor && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={fetchVoiceMedia}
+              disabled={mediaLoading}
+              className="px-2.5 py-1 text-xs font-medium rounded-md border border-purple-300 bg-[var(--bg-card)] text-purple-700 hover:bg-purple-50 disabled:opacity-50"
+            >
+              {mediaLoading ? "Refreshing..." : "Refresh Media"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowUpload((prev) => !prev)}
+              className="px-2.5 py-1 text-xs font-medium rounded-md bg-purple-600 text-white hover:bg-purple-700"
+            >
+              {showUpload ? "Close Upload" : "+ Upload Voice Note"}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Upload Voice Media Panel */}

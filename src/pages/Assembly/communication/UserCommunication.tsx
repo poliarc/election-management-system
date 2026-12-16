@@ -64,6 +64,37 @@ export default function UserCommunication() {
     DEFAULT_SMS_FORM_STATE
   );
   const [smsTemplateSelected, setSmsTemplateSelected] = useState(false);
+  const [channelConfig, setChannelConfig] = useState<{
+    SMS: { enabled: boolean; vendor_code: string };
+    WHATSAPP: { enabled: boolean; vendor_code: string };
+    IVR: { enabled: boolean; vendor_code: string };
+  }>({
+    SMS: { enabled: true, vendor_code: "BULKSMSPLANS" },
+    WHATSAPP: { enabled: true, vendor_code: "TWILIO" },
+    IVR: { enabled: true, vendor_code: "BULKSMSPLANS" },
+  });
+
+  useEffect(() => {
+    const fetchMyConfig = async () => {
+      try {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL}/api/communication-config/my`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("auth_access_token")}`,
+            },
+          }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success && json.data?.channels) {
+          setChannelConfig(json.data.channels);
+        }
+      } catch {
+        // keep defaults
+      }
+    };
+    fetchMyConfig();
+  }, []);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -559,6 +590,7 @@ export default function UserCommunication() {
           {/* Message Type Buttons */}
           <div className="p-6 border-b border-[var(--border-color)]">
             <div className="flex flex-col sm:flex-row gap-4">
+              {channelConfig.SMS.enabled && (
               <button
                 onClick={() => setMessageType("SMS")}
                 className={`flex-1 sm:flex-none px-6 py-3 rounded-lg font-medium transition-colors ${messageType === "SMS"
@@ -583,6 +615,8 @@ export default function UserCommunication() {
                   SMS
                 </div>
               </button>
+              )}
+              {channelConfig.WHATSAPP.enabled && (
               <button
                 onClick={() => setMessageType("WHATSAPP")}
                 className={`flex-1 sm:flex-none px-6 py-3 rounded-lg font-medium transition-colors ${messageType === "WHATSAPP"
@@ -601,6 +635,8 @@ export default function UserCommunication() {
                   WhatsApp
                 </div>
               </button>
+              )}
+              {channelConfig.IVR.enabled && (
               <button
                 onClick={() => setMessageType("IVR")}
                 className={`flex-1 sm:flex-none px-6 py-3 rounded-lg font-medium transition-colors ${messageType === "IVR"
@@ -613,6 +649,12 @@ export default function UserCommunication() {
                   IVR Call
                 </div>
               </button>
+              )}
+              {!channelConfig.SMS.enabled && !channelConfig.WHATSAPP.enabled && !channelConfig.IVR.enabled && (
+                <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+                  Communication channels are disabled for your party. Contact Admin.
+                </div>
+              )}
             </div>
           </div>
 
@@ -623,6 +665,7 @@ export default function UserCommunication() {
                 <IvrSettingsPanel
                   value={ivrOptions}
                   onChange={setIvrOptions}
+                  vendorCode={channelConfig.IVR.vendor_code}
                 />
               ) : (
                 <>
